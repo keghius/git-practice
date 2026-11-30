@@ -40,3 +40,13 @@ def test_not_found(client):
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Not found"}
+
+
+def test_state_is_isolated(client):
+    # 다른 테스트에서 만든 주문이 남아 있으면 안 된다
+    assert client.get("/orders/1").status_code == 404
+
+
+def test_invalid_price(client):
+    response = client.post("/orders", json={"price": -1, "quantity": 1})
+    assert response.status_code == 422
